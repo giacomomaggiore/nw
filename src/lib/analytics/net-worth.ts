@@ -67,6 +67,20 @@ export type NetWorthGrowthPoint = {
   totalIncrease: number | null;
 };
 
+export function netWorthChanges(totals: Array<number | null>) {
+  const absoluteChanges = totals.map((value, index) => {
+    const previous = totals[index - 1];
+    return value == null || previous == null ? null : value - previous;
+  });
+  const percentageChanges = absoluteChanges.map((change, index) => {
+    const previous = totals[index - 1];
+    return change == null || previous == null || previous === 0
+      ? null
+      : (change / previous) * 100;
+  });
+  return { absoluteChanges, percentageChanges };
+}
+
 export function buildNetWorthReport({ currencies, periods, assets, warnings }: ValuedNetWorth): NetWorthReport {
   // A total is null when no asset has a value for the period; missing values are skipped, not counted as zero.
   const totalsFor = (datatype?: AssetDatatype) => currencies.map((_currency, currencyIndex) =>
@@ -80,17 +94,7 @@ export function buildNetWorthReport({ currencies, periods, assets, warnings }: V
   );
 
   const totals = totalsFor();
-  const primaryTotals = totals[0] ?? [];
-  const absoluteChanges = primaryTotals.map((value, index) => {
-    const previous = primaryTotals[index - 1];
-    return index === 0 || value === null || previous === null ? null : value - previous;
-  });
-  const percentageChanges = primaryTotals.map((value, index) => {
-    const previous = primaryTotals[index - 1];
-    return index === 0 || value === null || previous === null || previous === 0
-      ? null
-      : ((value - previous) / previous) * 100;
-  });
+  const { absoluteChanges, percentageChanges } = netWorthChanges(totals[0] ?? []);
 
   return {
     currencies,
