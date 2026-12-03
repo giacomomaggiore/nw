@@ -10,6 +10,8 @@ import { formatMoney } from "@/lib/format";
 import { BenchmarkComparison } from "./benchmark-comparison";
 import { HallOfFame } from "./hall-of-fame";
 import { NetWorthByCurrency } from "./net-worth-by-currency";
+import { NetWorthByAssetClass } from "./net-worth-by-asset-class";
+import { LeverageChart } from "./leverage-chart";
 import { NetWorthChart } from "./net-worth-chart";
 import { NetWorthGrowth } from "./net-worth-growth";
 import { NetWorthTable } from "./net-worth-table";
@@ -69,6 +71,8 @@ export function NetWorthPortfolio({
       />
       <HallOfFame metrics={hallOfFame} />
       <NetWorthByCurrency report={report} startDate={range.rangeStart} endDate={range.rangeEnd} />
+      <NetWorthByAssetClass report={report} currencyIndex={currencyIndex} startDate={range.rangeStart} endDate={range.rangeEnd} />
+      <LeverageChart report={report} currencyIndex={currencyIndex} startDate={range.rangeStart} endDate={range.rangeEnd} />
     </>
   );
 }

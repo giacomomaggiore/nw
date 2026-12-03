@@ -91,6 +91,7 @@ async function valueAsset(
     asset: asset.asset,
     currency: asset.currency,
     datatype: asset.datatype,
+    exposure: asset.exposure,
     instrumentName: isQuantity ? asset.displayName ?? asset.fullName : null,
     instrumentUrl: isQuantity ? quoteUrl(asset.asset) : null,
     values,

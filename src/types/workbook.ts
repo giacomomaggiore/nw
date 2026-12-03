@@ -34,6 +34,10 @@ export type ProxyTerm = {
   weight: number;
 };
 
+export const ASSET_CLASSES = ["equities", "bonds", "cash", "commodities", "alternatives", "unclassified"] as const;
+export type AssetClass = (typeof ASSET_CLASSES)[number];
+export type AssetExposure = { assetClass: AssetClass; weight: number };
+
 export type AssetRow = {
   asset: string;
   datatype: AssetDatatype;
@@ -47,6 +51,8 @@ export type AssetRow = {
   ter: number | null;
   /** History backfill of a young fund: weighted Yahoo symbols. Empty when the fund has no proxy. */
   proxy: ProxyTerm[];
+  /** Fixed signed asset-class exposures; an empty list means unclassified. */
+  exposure: AssetExposure[];
   /** Reported quantity or value keyed by reporting-period date. */
   reportingValues: Map<string, number>;
 };

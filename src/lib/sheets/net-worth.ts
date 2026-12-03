@@ -11,11 +11,13 @@ import {
   parseSheetDate,
 } from "./parse";
 import { parseProxy } from "./proxy";
+import { parseExposure } from "./exposure";
 
 export const ASSET_HEADERS = ["asset", "datatype", "currency", "account"];
 export const METADATA_HEADERS = ["ticker", "display_name", "full_name", "currency", "ter", "issuer"];
 /** Optional seventh `metadata` header: the history proxy of a young fund. */
 export const METADATA_PROXY_HEADER = "proxy";
+export const METADATA_EXPOSURE_HEADER = "exposure";
 export const DATATYPES = ["quantity", "cash", "value"];
 const SUPPORTED_CURRENCIES = ["EUR", "CHF", "USD"];
 
@@ -29,7 +31,9 @@ type NetWorthTabs = {
 export function metadataHeaderCheck(headerRow: unknown[]) {
   const actual = normalizeHeaders(headerRow);
   while (actual.length > 0 && actual[actual.length - 1] === "") actual.pop();
-  const expected = actual.length > METADATA_HEADERS.length ? [...METADATA_HEADERS, METADATA_PROXY_HEADER] : METADATA_HEADERS;
+  const optional = actual.slice(METADATA_HEADERS.length);
+  const validOptional = [[], [METADATA_PROXY_HEADER], [METADATA_EXPOSURE_HEADER], [METADATA_PROXY_HEADER, METADATA_EXPOSURE_HEADER]];
+  const expected = validOptional.some((headers) => hasHeaders(optional, headers)) ? [...METADATA_HEADERS, ...optional] : [...METADATA_HEADERS, METADATA_PROXY_HEADER, METADATA_EXPOSURE_HEADER];
   return { actual, expected };
 }
 
@@ -41,12 +45,14 @@ function parseTer(value: unknown) {
 }
 
 /** Instrument names, TER and history proxy keyed by ticker. */
-function parseMetadata(rows: SheetRows) {
+function parseMetadata(rows: SheetRows, headers: string[]) {
   return new Map(
     rows
       .filter((row) => !isBlankRow(row))
       .map((row) => {
-        const [rawTicker, displayName, fullName, rawFundCurrency, ter, , proxy] = row;
+        const [rawTicker, displayName, fullName, rawFundCurrency, ter] = row;
+        const proxy = row[headers.indexOf(METADATA_PROXY_HEADER)];
+        const rawExposure = row[headers.indexOf(METADATA_EXPOSURE_HEADER)];
         const ticker = cellText(rawTicker);
         const fundCurrency = normalizeCurrency(rawFundCurrency);
         let terms: ProxyTerm[];
@@ -58,7 +64,13 @@ function parseMetadata(rows: SheetRows) {
         if (terms.some((term) => term.symbol === ticker)) {
           throw new Error(`The metadata tab has an invalid PROXY for ${ticker}: a fund cannot be its own proxy.`);
         }
-        return [ticker, { displayName: cellText(displayName) || null, fullName: cellText(fullName) || null, fundCurrency: isCurrencyCode(fundCurrency) ? fundCurrency : null, ter: parseTer(ter), proxy: terms }];
+        let exposure;
+        try {
+          exposure = parseExposure(rawExposure);
+        } catch (error) {
+          throw new Error(`The metadata tab has an invalid EXPOSURE for ${ticker || "an unnamed ticker"}: ${error instanceof Error ? error.message : error}`);
+        }
+        return [ticker, { displayName: cellText(displayName) || null, fullName: cellText(fullName) || null, fundCurrency: isCurrencyCode(fundCurrency) ? fundCurrency : null, ter: parseTer(ter), proxy: terms, exposure }];
       }),
   );
 }
@@ -96,6 +108,7 @@ function parseAsset(
     fundCurrency: instrument?.fundCurrency ?? null,
     ter: instrument?.ter ?? null,
     proxy: instrument?.proxy ?? [],
+    exposure: instrument?.exposure ?? [],
     reportingValues,
   };
 }
@@ -131,13 +144,13 @@ export function parseNetWorthWorkbook({ assetRows, metadataRows, constantRows }:
     throw new Error("The metadata tab has invalid headers.");
   }
 
-  const metadata = parseMetadata(metadataDataRows);
+  const metadata = parseMetadata(metadataDataRows, metadataCheck.actual);
   const reportingPeriods = headers.slice(4).map((value) => parseSheetDate(value, "The assets tab contains an invalid reporting-period date."));
   const assets = assetDataRows.filter((row) => !isBlankRow(row)).map((row) => parseAsset(row, reportingPeriods, metadata));
   return { assets, reportingPeriods, currencies: parseReportCurrencies(constantRows) };
 }
 
 export async function loadNetWorthWorkbook(): Promise<NetWorthWorkbook> {
-  const [assetRows, metadataRows, constantRows] = await readSheetValues("assets!A:Z", "metadata!A:G", "constants!A:B");
+  const [assetRows, metadataRows, constantRows] = await readSheetValues("assets!A:Z", "metadata!A:H", "constants!A:B");
   return parseNetWorthWorkbook({ assetRows, metadataRows, constantRows });
 }

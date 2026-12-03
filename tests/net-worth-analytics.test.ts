@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildNetWorthGrowthSeries, buildNetWorthReport, netWorthYearColumns, type NetWorthReport } from "@/lib/analytics/net-worth";
+import { buildNetWorthExposures } from "@/lib/analytics/net-worth-exposure";
 import type { ValuedAsset, ValuedNetWorth } from "@/types/net-worth";
 
 function asset(overrides: Partial<ValuedAsset> & Pick<ValuedAsset, "asset" | "datatype" | "convertedValues">): ValuedAsset {
@@ -8,6 +9,7 @@ function asset(overrides: Partial<ValuedAsset> & Pick<ValuedAsset, "asset" | "da
     currency: "USD",
     instrumentName: null,
     instrumentUrl: null,
+    exposure: [],
     values: [],
     ytdPerformance: {},
     ...overrides,
@@ -32,6 +34,38 @@ describe("buildNetWorthReport", () => {
     assert.deepEqual(report.totals, [[150, 200, 70], [135, 180, 63]]);
     assert.deepEqual(report.financialTotals, [[100, 200, null], [90, 180, null]]);
     assert.deepEqual(report.cashTotals, [[50, null, 70], [45, null, 63]]);
+  });
+
+  describe("buildNetWorthExposures", () => {
+    it("tracks leveraged fund exposures and positive and negative cash separately in each currency", () => {
+      const leveraged = asset({ asset: "Fund", datatype: "quantity", exposure: [{ assetClass: "equities", weight: 0.9 }, { assetClass: "bonds", weight: 0.6 }, { assetClass: "cash", weight: -0.5 }], convertedValues: [[100, null], [80, null]] });
+      const cash = asset({ asset: "Bank", datatype: "cash", convertedValues: [[50, null], [40, null]] });
+      const debt = asset({ asset: "Margin", datatype: "cash", convertedValues: [[-20, null], [-16, null]] });
+      const other = asset({ asset: "House", datatype: "value", convertedValues: [[70, null], [56, null]] });
+      const result = buildNetWorthExposures({ currencies: ["EUR", "USD"], periods: ["first", "empty"], assets: [leveraged, cash, debt, other], warnings: [] });
+      const [eur, empty] = result[0];
+      assert.equal(eur.positive.equities, 90);
+      assert.equal(eur.positive.bonds, 60);
+      assert.equal(eur.positive.cash, 50);
+      assert.equal(eur.negative.cash, -70);
+      assert.equal(eur.positive.unclassified, 70);
+      assert.equal(eur.netWorth, 200);
+      assert.equal(eur.grossExposure, 270);
+      assert.equal(eur.leverage, 1.35);
+      assert.equal(result[1][0].netWorth, 160);
+      assert.equal(result[1][0].leverage, 1.35);
+      assert.equal(empty.netWorth, null);
+      assert.equal(empty.leverage, null);
+    });
+
+    it("includes absolute short exposures in gross exposure and leaves nonpositive net worth without a ratio", () => {
+      const fund = asset({ asset: "Short", datatype: "quantity", exposure: [{ assetClass: "equities", weight: -1 }, { assetClass: "bonds", weight: 2 }], convertedValues: [[100, 0]] });
+      const [positive, zero] = buildNetWorthExposures({ currencies: ["EUR"], periods: ["a", "b"], assets: [fund], warnings: [] })[0];
+      assert.equal(positive.negative.equities, -100);
+      assert.equal(positive.grossExposure, 300);
+      assert.equal(positive.leverage, 3);
+      assert.equal(zero.leverage, null);
+    });
   });
 
   it("leaves a total null when no asset has a value, rather than zero", () => {

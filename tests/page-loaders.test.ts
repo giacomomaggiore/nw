@@ -32,6 +32,7 @@ const asset = (name: string, datatype: AssetRow["datatype"], currency: string, v
   fullName: null,
   ter: null,
   proxy: [],
+  exposure: [],
   reportingValues: new Map(values),
 });
 const netWorthWorkbook = (currencies: string[]): NetWorthWorkbook => ({

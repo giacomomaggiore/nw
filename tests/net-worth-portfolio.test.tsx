@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NetWorthPortfolio } from "@/components/net-worth/net-worth-portfolio";
+import { LeverageChart } from "@/components/net-worth/leverage-chart";
 import { buildHallOfFame } from "@/lib/analytics/hall-of-fame";
 import { netWorthFixture } from "./support/net-worth-fixture";
 
@@ -70,6 +71,31 @@ describe("NetWorthPortfolio", () => {
     assert.match(html, />Net-worth growth sources</);
     assert.match(html, />Hall of fame</);
     assert.match(html, />Net worth by currency</);
+    assert.match(html, />Net Worth by asset class</);
+    assert.ok(html.indexOf(">Net Worth by asset class<") > html.indexOf(">Net worth by currency<"));
+    assert.ok(html.indexOf(">Leverage ratio<") > html.indexOf(">Net Worth by asset class<"));
+    const exposureSection = html.split('aria-label="Net worth by asset class"')[1].split("</section>")[0];
+    assert.doesNotMatch(exposureSection, /Leverage|1\.00×/);
+    assert.doesNotMatch(exposureSection, /Estimated exposure in/);
+    assert.match(html, />1\.00×</);
+  });
+
+  describe("LeverageChart", () => {
+    it("uses the selected currency and date range", () => {
+      const exposures = report.exposures.map((series, currencyIndex) => series.map((point, index) => ({
+        ...point, leverage: currencyIndex === 1 ? 2 + index : 1 + index,
+      })));
+      const html = renderToStaticMarkup(<LeverageChart report={{ ...report, exposures }} currencyIndex={1} startDate={report.periods[0]} endDate={report.periods[1]} />);
+      assert.match(html, />3\.00×</);
+      assert.doesNotMatch(html, />5\.00×</);
+    });
+
+    it("explains when no leverage ratios are available", () => {
+      const exposures = report.exposures.map((series) => series.map((point) => ({ ...point, leverage: null })));
+      const html = renderToStaticMarkup(<LeverageChart report={{ ...report, exposures }} currencyIndex={0} startDate={report.periods[0]} endDate={report.periods.at(-1)!} />);
+      assert.match(html, /No leverage ratio is available in the selected range/);
+      assert.doesNotMatch(html, /NaN|Infinity/);
+    });
   });
 
   it("explains unavailable sections instead of hiding them", () => {

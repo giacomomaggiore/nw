@@ -2,6 +2,7 @@ import { monthStarts } from "@/lib/dates";
 import type { ValuedNetWorth } from "@/types/net-worth";
 import type { AssetDatatype, ConvertedCashflowTransaction } from "@/types/workbook";
 import { isSalary } from "./cashflow";
+import { buildNetWorthExposures, type ExposurePoint } from "./net-worth-exposure";
 
 export type NetWorthRow = {
   asset: string;
@@ -22,6 +23,7 @@ export type NetWorthReport = {
   financialTotals: Array<Array<number | null>>;
   cashTotals: Array<Array<number | null>>;
   otherTotals: Array<Array<number | null>>;
+  exposures: ExposurePoint[][];
   /** Period-over-period change of the first currency's total. */
   absoluteChanges: Array<number | null>;
   percentageChanges: Array<number | null>;
@@ -109,6 +111,7 @@ export function buildNetWorthReport({ currencies, periods, assets, warnings }: V
     financialTotals: totalsFor("quantity"),
     cashTotals: totalsFor("cash"),
     otherTotals: totalsFor("value"),
+    exposures: buildNetWorthExposures({ currencies, periods, assets, warnings }),
     absoluteChanges,
     percentageChanges,
     warnings: [...new Set(warnings)],

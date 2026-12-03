@@ -1,5 +1,6 @@
 import type { BenchmarkInput } from "@/lib/analytics/benchmark";
 import type { NetWorthGrowthPoint, NetWorthReport, NetWorthRow } from "@/lib/analytics/net-worth";
+import { buildNetWorthExposures } from "@/lib/analytics/net-worth-exposure";
 import { today } from "@/lib/dates";
 
 /** Synthetic net-worth report: three reporting periods plus the current date, in CHF and EUR. */
@@ -26,6 +27,10 @@ export function netWorthFixture() {
     financialTotals: [[1_500, 1_620, 1_200, 1_300], [1_400, 1_500, 1_100, 1_200]],
     cashTotals: [[2_000, 2_000, 2_100, 2_100], [1_900, 1_900, 2_000, 2_000]],
     otherTotals: [[null, null, 90_000, 90_000], [null, null, 84_000, 84_000]],
+    exposures: buildNetWorthExposures({
+      currencies: ["CHF", "EUR"], periods, warnings: [],
+      assets: [{ asset: "Synthetic", datatype: "quantity", currency: "CHF", instrumentName: null, instrumentUrl: null, exposure: [], values: [], ytdPerformance: {}, convertedValues: [[3_500, 3_620, 93_300, 93_400], [3_300, 3_400, 87_000, 87_100]] }],
+    }),
     absoluteChanges: [null, 120, 89_680, 100],
     percentageChanges: [null, 3.4, 2_477.1, 0.1],
     warnings: [],

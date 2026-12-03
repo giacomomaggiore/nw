@@ -90,7 +90,7 @@ Replacing Yahoo means changing `scripts/download-market-data.ts` and `lib/market
 
 ### Reading and parsing the workbook
 
-- Ranges read: `cashflow!A:H`, `categories!A:D`, `constants!A:B`, `assets!A:Z` (at most 22 reporting-period columns), `metadata!A:G`. The root layout reads `constants!A:B` on its own for the site metadata.
+- Ranges read: `cashflow!A:H`, `categories!A:D`, `constants!A:B`, `assets!A:Z` (at most 22 reporting-period columns), `metadata!A:H`. The root layout reads `constants!A:B` on its own for the site metadata.
 - Dates arrive as Google Sheets serial numbers and become ISO `YYYY-MM-DD` strings. Every date in the app is a UTC calendar day, never local time.
 - Headers are matched case-insensitively. The seventh `cashflow` header may be `CITY`, a legacy alias for `SUBCATEGORY`. `DOL` is accepted as a legacy alias for `USD`.
 - `constants` keys are upper-cased. Only `CURRENCY_*` values are normalized as currency codes (upper-case, `DOL` → `USD`); every other value is kept as typed.
@@ -112,6 +112,8 @@ Replacing Yahoo means changing `scripts/download-market-data.ts` and `lib/market
 - **Totals** are computed independently in each report currency: the sum of all non-null converted values of the period, split into financial instruments, cash and other assets. A total is `null` only when no asset has a value. Missing values are skipped, not counted as zero, so a missing price understates a total; the warning says so.
 - **Change rows** compare each period with the previous one in the first report currency: absolute change, and percentage change when the previous total is non-zero. Current is compared with the last valued period.
 - **Summary table columns** (`netWorthYearColumns`): always January to December of the year chosen in the dropdown, one column per month. A month shows the report period dated in it, or `—` when there is none (a gap in the `assets` columns, a year before the first period, months after the latest reported one). The current period is a separate `Current` column after December, shown only when the current date is in the selected year; it never fills a month column. The change rows keep comparing each period with the previous report period, not with the previous calendar month.
+- **Net Worth by asset class:** values in the selected currency and date range are split using each ticker's fixed signed `metadata.EXPOSURE` weights. Cash rows are Cash; unclassified ticker and manually valued rows are Unclassified. Positive and negative amounts are stacked separately, with net worth overlaid. Weights apply to all history and are estimates, not automatically derived from `PROXY`.
+- **Leverage ratio:** a separate chart below asset-class exposure plots gross exposure divided by net worth, in the selected currency and date range. Gross exposure sums absolute non-cash exposures and positive cash before netting; negative cash is financing and excluded. The ratio is unavailable when net worth is not positive. Unclassified holdings are treated as unleveraged; missing prices can understate exposure.
 - **YTD %** per instrument: the dividend-adjusted close from the first trading day of the year to the latest close, with the FX rate of the first day and the latest FX rate, in the selected currency. It is `null` for cash and manual assets.
 - **Growth sources** (per period, per currency):
   - *Salary*: income transactions categorized `salary` dated in (previous period, period].

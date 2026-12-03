@@ -1,10 +1,11 @@
-import type { AssetDatatype } from "./workbook";
+import type { AssetDatatype, AssetExposure } from "./workbook";
 
 /** One workbook asset priced for every reporting period; the output of the market-data conversion step. */
 export type ValuedAsset = {
   asset: string;
   currency: string;
   datatype: AssetDatatype;
+  exposure: AssetExposure[];
   /** Set for ticker-priced (`quantity`) assets only. */
   instrumentName: string | null;
   instrumentUrl: string | null;

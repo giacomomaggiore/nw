@@ -20,6 +20,7 @@ const asset: AssetRow = {
   fullName: "Vanguard Total World",
   ter: null,
   proxy: [],
+  exposure: [],
   reportingValues: new Map(),
 };
 

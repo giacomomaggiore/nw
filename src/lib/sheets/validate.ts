@@ -2,9 +2,10 @@
 // with row numbers, instead of stopping at the first one like the app's parsers do.
 import type { SheetRows } from "./client";
 import { CASHFLOW_HEADERS, CASHFLOW_TYPES, CATEGORY_HEADERS } from "./cashflow";
-import { ASSET_HEADERS, DATATYPES, metadataHeaderCheck } from "./net-worth";
+import { ASSET_HEADERS, DATATYPES, METADATA_EXPOSURE_HEADER, METADATA_PROXY_HEADER, metadataHeaderCheck } from "./net-worth";
 import { cellText, hasHeaders, isBlankRow, isCurrencyCode, normalizeHeaders } from "./parse";
 import { parseProxy } from "./proxy";
+import { parseExposure } from "./exposure";
 
 export type TabCheck = { tab: string; summary: string; errors: string[] };
 
@@ -157,8 +158,9 @@ export function checkMetadataTab(rows: SheetRows): TabCheck {
   const { actual, expected } = metadataHeaderCheck(headers);
   const errors = headerError(tab, actual, expected);
   for (const [index, instrument] of instruments.entries()) {
-    // DISPLAY_NAME and PROXY are optional; every other field is required.
-    const [ticker, , fullName, currency, ter, issuer, proxy] = instrument.map(cellText);
+    const [ticker, , fullName, currency, ter, issuer] = instrument.map(cellText);
+    const proxy = instrument[actual.indexOf(METADATA_PROXY_HEADER)];
+    const exposure = instrument[actual.indexOf(METADATA_EXPOSURE_HEADER)];
     const row = `metadata row ${index + 2}`;
     if (!ticker || !fullName || !currency || !ter || !issuer) {
       errors.push(`${row}: ticker, full name, currency, TER, and issuer are required.`);
@@ -172,6 +174,11 @@ export function checkMetadataTab(rows: SheetRows): TabCheck {
       if (parseProxy(proxy).some((term) => term.symbol === ticker)) errors.push(`${row}: a fund cannot be its own proxy.`);
     } catch (error) {
       errors.push(`${row}: invalid PROXY. ${error instanceof Error ? error.message : error}`);
+    }
+    try {
+      parseExposure(exposure);
+    } catch (error) {
+      errors.push(`${row}: invalid EXPOSURE. ${error instanceof Error ? error.message : error}`);
     }
   }
   return { tab, summary, errors };

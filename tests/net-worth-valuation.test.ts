@@ -10,7 +10,7 @@ const PERIODS = ["2026-01-31", "2026-02-28"];
 const CURRENT = "2026-03-15";
 
 function asset(overrides: Partial<AssetRow> & Pick<AssetRow, "asset" | "datatype" | "currency">, values: Array<[string, number]>): AssetRow {
-  return { account: "-", displayName: null, fullName: null, ter: null, proxy: [], reportingValues: new Map(values), ...overrides };
+  return { account: "-", displayName: null, fullName: null, ter: null, proxy: [], exposure: [], reportingValues: new Map(values), ...overrides };
 }
 
 const workbook: NetWorthWorkbook = {
@@ -88,6 +88,19 @@ describe("valueNetWorth", () => {
     assert.deepEqual(savings.convertedValues[0], [1_000 * 0.95, null, null]);
     assert.deepEqual(savings.convertedValues[1], [1_000, null, null]);
     assert.deepEqual(house.convertedValues[1], [null, 5_000 * 1.05, 5_000 * 1.05]);
+  });
+
+  it("carries signed exposure weights through valuation and currency conversion into the report", async () => {
+    const weights = [{ assetClass: "equities" as const, weight: 0.9 }, { assetClass: "bonds" as const, weight: 0.6 }, { assetClass: "cash" as const, weight: -0.5 }];
+    const fund = { ...workbook.assets[0], exposure: weights };
+    const report = buildNetWorthReport(await valueNetWorth(createMarketData(), { ...workbook, assets: [fund] }, CURRENT));
+    const point = report.exposures[1][2];
+    const netWorth = 20 * 120 * 0.8;
+    close(point.netWorth, netWorth);
+    close(point.positive.equities, netWorth * 0.9);
+    close(point.positive.bonds, netWorth * 0.6);
+    close(point.negative.cash, netWorth * -0.5);
+    close(point.leverage, 1.5);
   });
 
   it("measures year-to-date performance of quantity assets in each currency, using adjusted prices", async () => {

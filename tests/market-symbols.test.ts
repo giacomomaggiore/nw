@@ -12,6 +12,7 @@ const asset = (name: string, datatype: AssetRow["datatype"], currency: string): 
   fullName: null,
   ter: null,
   proxy: [],
+  exposure: [],
   reportingValues: new Map(),
 });
 

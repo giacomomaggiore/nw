@@ -34,7 +34,7 @@ describe("demoMultiplier", () => {
 const netWorth: NetWorthWorkbook = {
   reportingPeriods: ["2026-01-01"],
   currencies: ["CHF"],
-  assets: [{ asset: "VT", datatype: "quantity", currency: "USD", account: "IB", displayName: null, fullName: null, ter: null, proxy: [], reportingValues: new Map([["2026-01-01", 10]]) }],
+  assets: [{ asset: "VT", datatype: "quantity", currency: "USD", account: "IB", displayName: null, fullName: null, ter: null, proxy: [], exposure: [{ assetClass: "equities", weight: 0.9 }, { assetClass: "bonds", weight: 0.6 }, { assetClass: "cash", weight: -0.5 }], reportingValues: new Map([["2026-01-01", 10]]) }],
 };
 const cashflow: CashflowWorkbook = {
   categories: [],
@@ -50,6 +50,7 @@ describe("demo scaling", () => {
     const scaledAssets = scaleNetWorthWorkbook(netWorth, 1.5);
     assert.equal(scaledAssets.assets[0].reportingValues.get("2026-01-01"), 15);
     assert.equal(scaledAssets.assets[0].account, "IB");
+    assert.deepEqual(scaledAssets.assets[0].exposure, netWorth.assets[0].exposure);
     assert.equal(netWorth.assets[0].reportingValues.get("2026-01-01"), 10, "the input is not mutated");
 
     const scaledCashflow = scaleCashflowWorkbook(cashflow, 0.5);
@@ -94,7 +95,7 @@ describe("loadNetWorthPage with a multiplier", () => {
   it("scales the portfolio totals and leaves the percentage changes alone", async () => {
     const day = (offset: number) => addDays(today(), offset);
     const asset = (values: Array<[string, number]>): NetWorthWorkbook["assets"][number] => ({
-      asset: "Savings", datatype: "cash", currency: "CHF", account: "-", displayName: null, fullName: null, ter: null, proxy: [], reportingValues: new Map(values),
+      asset: "Savings", datatype: "cash", currency: "CHF", account: "-", displayName: null, fullName: null, ter: null, proxy: [], exposure: [], reportingValues: new Map(values),
     });
     const workbook: NetWorthWorkbook = { reportingPeriods: [day(-60), day(-30)], currencies: ["CHF"], assets: [asset([[day(-60), 1_000], [day(-30), 1_100]])] };
     const sources = { netWorth: async () => workbook, cashflow: async () => cashflow };

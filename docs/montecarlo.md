@@ -10,7 +10,7 @@ Implemented so far, all pure and deterministic:
 | `statistics.ts`, `quantiles.ts`, `matrix.ts` | mean, covariance, pooled kurtosis and $\nu$ estimate; linear-interpolation quantiles; Jacobi eigendecomposition, Higham repair, Cholesky. |
 | `dataset.ts`, `types.ts` | the `MonthlyDataset` contract and its validation (at least 60 months, finite, returns above −100%). |
 | `bootstrap-engine.ts`, `student-t-engine.ts`, `scenarios.ts` | the two engines and `generateScenarios` (stored `Float32Array`, caps, `maxPaths` hint, model details). |
-| `lib/sheets/proxy.ts`, `net-worth.ts`, `validate.ts` | the optional `metadata.PROXY` column: `parseProxy`, `ter` and `proxy` on every `AssetRow`, header and range (`metadata!A:G`) handling, and the `test:sheets` checks (TER unit, proxy syntax). |
+| `lib/sheets/proxy.ts`, `net-worth.ts`, `validate.ts` | the optional `metadata.PROXY` column: `parseProxy`, `ter` and `proxy` on every `AssetRow`, header and range (`metadata!A:H`) handling, and the `test:sheets` checks (TER unit, proxy syntax). |
 | `accounting.ts`, `summary.ts` | `account` (drifting holdings, cash at the risk-free rate, constant value, live overrides) and `summarize` (bands, horizon table, histograms, sample paths; nominal and real). |
 | `market-data/macro.ts`, `market-data/montecarlo.ts`, `app/montecarlo` | Local FRED reader, adjusted-price/proxy monthly history, loader, worker and dashboard. |
 

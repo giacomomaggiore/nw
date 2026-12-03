@@ -11,6 +11,7 @@ const report: NetWorthReport = {
   financialTotals: [],
   cashTotals: [],
   otherTotals: [],
+  exposures: [],
   absoluteChanges: [],
   percentageChanges: [],
   warnings: [],

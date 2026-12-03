@@ -153,4 +153,13 @@ describe("workbook validation", () => {
     assert.deepEqual(checkMetadataTab([[...base, "PROXY", ""], valid.metadata[1]]).errors, []);
     assert.match(checkMetadataTab([[...base, "NOTES"], valid.metadata[1]]).errors[0], /Invalid metadata headers/);
   });
+
+  it("accepts and validates optional EXPOSURE weights", () => {
+    const base = valid.metadata[0] as string[];
+    const row = ["VT", "", "Vanguard", "USD", 0.0007, "Vanguard"];
+    assert.deepEqual(checkMetadataTab([[...base, "EXPOSURE"], [...row, "equities"]]).errors, []);
+    assert.deepEqual(checkMetadataTab([[...base, "PROXY", "EXPOSURE"], [...row, "URTH", "equities*0.9+bonds*0.6+cash*-0.5"]]).errors, []);
+    assert.match(checkMetadataTab([[...base, "EXPOSURE"], [...row, "equities*2"]]).errors[0], /metadata row 2: invalid EXPOSURE.*sum to 1/);
+    assert.match(checkMetadataTab([[...base, "PROXY", "WRONG"], row]).errors[0], /Invalid metadata headers/);
+  });
 });

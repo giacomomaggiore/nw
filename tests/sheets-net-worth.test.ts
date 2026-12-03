@@ -78,6 +78,19 @@ describe("parseNetWorthWorkbook", () => {
     assert.throws(() => parseNetWorthWorkbook(withProxy("VT")), /invalid PROXY for VT: a fund cannot be its own proxy/);
   });
 
+  it("parses optional signed asset-class exposures with or without PROXY", () => {
+    const values = "equities*0.9+bonds*0.6+cash*-0.5";
+    const withExposure = (header: string[], row: string[]) => tabs({ metadataRows: [[...METADATA_HEADER, ...header], ["VT", "", "Vanguard", "USD", 0.0006, "Vanguard", ...row]] });
+    const expected = [{ assetClass: "equities", weight: 0.9 }, { assetClass: "bonds", weight: 0.6 }, { assetClass: "cash", weight: -0.5 }];
+    assert.deepEqual(parseNetWorthWorkbook(withExposure(["EXPOSURE"], [values])).assets[0].exposure, expected);
+    assert.deepEqual(parseNetWorthWorkbook(withExposure(["PROXY", "EXPOSURE"], ["URTH", values])).assets[0].exposure, expected);
+    assert.deepEqual(parseNetWorthWorkbook(withExposure(["EXPOSURE"], ["equities"])).assets[0].exposure, [{ assetClass: "equities", weight: 1 }]);
+    assert.deepEqual(parseNetWorthWorkbook(tabs()).assets[0].exposure, []);
+    assert.throws(() => parseNetWorthWorkbook(withExposure(["EXPOSURE"], ["equities*0.9+bonds*0.6"])), /invalid EXPOSURE for VT: Exposure weights must sum to 1/);
+    assert.throws(() => parseNetWorthWorkbook(withExposure(["EXPOSURE"], ["equities*0.5+equities*0.5"])), /asset class cannot appear more than once/);
+    assert.throws(() => parseNetWorthWorkbook(withExposure(["EXPOSURE"], ["gold"])), /Unknown asset class/);
+  });
+
   it("accepts a trailing blank metadata header but rejects another seventh header", () => {
     const rows = (header: unknown[]) => tabs({ metadataRows: [header, ["VT", "", "Vanguard", "USD", 0.0006, "Vanguard"]] });
     assert.doesNotThrow(() => parseNetWorthWorkbook(rows([...METADATA_HEADER, ""])));
