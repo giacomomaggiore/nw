@@ -45,8 +45,8 @@ export function ExpenseInsights({
           title="Essential vs Discretionary / Salary"
           data={salaryRatios}
           lines={[
-            { key: "essentialToSalary", name: "Essential expenses / salary", color: "#b91c1c" },
-            { key: "discretionaryToSalary", name: "Discretionary expenses / salary", color: "#ff6f00" },
+            { key: "essentialToSalary", name: "Essential expenses / salary", color: "var(--palette-brick)" },
+            { key: "discretionaryToSalary", name: "Discretionary expenses / salary", color: "var(--palette-sunflower)" },
           ]}
           percent
           strokeWidth={3}
@@ -55,9 +55,9 @@ export function ExpenseInsights({
           title="Essential vs Recurring vs Discretionary"
           data={periods}
           lines={[
-            { key: "essentialExpenses", name: "Essential", color: "#b91c1c" },
-            { key: "recurringExpenses", name: "Recurring", color: "#7c3aed" },
-            { key: "discretionaryExpenses", name: "Discretionary", color: "#ff6f00" },
+            { key: "essentialExpenses", name: "Essential", color: "var(--palette-brick)" },
+            { key: "recurringExpenses", name: "Recurring", color: "var(--palette-celadon)" },
+            { key: "discretionaryExpenses", name: "Discretionary", color: "var(--palette-sunflower)" },
           ]}
           currency={currency}
         />

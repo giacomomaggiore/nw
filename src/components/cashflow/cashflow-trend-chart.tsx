@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { chartMargin, gridProps, lineCursor, xAxisProps, yAxisProps } from "@/components/charts/chart-style";
+import { chartMargin, expenseColor, gridProps, incomeColor, lineCursor, xAxisProps, yAxisProps } from "@/components/charts/chart-style";
 import { expensesExcluding, periodsInRange, type CashflowReport } from "@/lib/analytics/cashflow";
 import { formatAxisValue, formatMonthDash } from "@/lib/format";
 import { ChartTooltip } from "./chart-tooltip";
@@ -45,19 +45,19 @@ export function CashflowTrendChart({
             <YAxis {...yAxisProps} tickFormatter={formatAxisValue} />
             <Tooltip content={<ChartTooltip currency={currency} />} cursor={lineCursor} />
             <Legend iconType="line" wrapperStyle={{ fontSize: 12 }} />
-            <Line type="monotone" dataKey="expenses" name="EXPENSES" stroke="#b91c1c" strokeWidth={3} dot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="expenses" name="EXPENSES" stroke={expenseColor} strokeWidth={3} dot={false} isAnimationActive={false} />
             <Line
               type="monotone"
               dataKey="expensesExcludingRent"
               name="EXPENSES (NO RENT)"
-              stroke="#b91c1c"
+              stroke={expenseColor}
               strokeOpacity={0.35}
               strokeWidth={2}
               dot={false}
               isAnimationActive={false}
             />
-            <Line type="monotone" dataKey="income" name="INCOME" stroke="#15803d" strokeWidth={3} dot={false} isAnimationActive={false} />
-            <Line type="monotone" dataKey="salary" name="SALARY" stroke="#1d4ed8" strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="income" name="INCOME" stroke={incomeColor} strokeWidth={3} dot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="salary" name="SALARY" stroke={incomeColor} strokeWidth={2} strokeDasharray="6 3" dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

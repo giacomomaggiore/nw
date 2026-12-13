@@ -38,7 +38,7 @@ export function DemoNotice() {
         onBlur={() => setPosition(null)}
         onClick={show}
         onKeyDown={(event) => event.key === "Escape" && setPosition(null)}
-        className="flex size-7 shrink-0 cursor-pointer items-center justify-center text-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+        className="flex size-7 shrink-0 cursor-pointer items-center justify-center text-brick focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
       >
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />

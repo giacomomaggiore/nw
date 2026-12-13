@@ -54,7 +54,7 @@ export async function UserProfile() {
             type="submit"
             title="Sign in with Google"
             aria-label="Sign in with Google"
-            className={`${avatar} cursor-pointer border-red-600 bg-white text-zinc-500 ${focusRing}`}
+            className={`${avatar} cursor-pointer border-brick bg-white text-zinc-500 ${focusRing}`}
           >
             ?
           </button>
@@ -68,7 +68,7 @@ export async function UserProfile() {
     <>
       {notice}
       {seedForm}
-      <span title={label} className={`${avatar} border-green-600 bg-white text-zinc-600`}>
+      <span title={label} className={`${avatar} border-old-gold bg-white text-zinc-600`}>
         {user.image ? (
           <Image src={user.image} alt={label} width={28} height={28} unoptimized referrerPolicy="no-referrer" />
         ) : (

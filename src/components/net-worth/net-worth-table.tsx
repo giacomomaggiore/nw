@@ -16,7 +16,7 @@ function valueAt(values: Array<number | null>, column: NetWorthColumn) {
 
 function ytdPerformanceColor(value: number | null) {
   if (value === null || value === 0) return "text-black";
-  return value > 0 ? "text-emerald-700" : "text-red-700";
+  return value > 0 ? "bg-celadon text-black" : "text-brick";
 }
 
 function AssetName({ row }: { row: NetWorthRow }) {

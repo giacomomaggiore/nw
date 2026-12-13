@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { chartMargin, gridProps, lineCursor, xAxisProps, yAxisProps } from "@/components/charts/chart-style";
+import { chartMargin, expenseColor, gridProps, incomeColor, lineCursor, xAxisProps, yAxisProps } from "@/components/charts/chart-style";
 import type { ExpenseTransaction } from "@/lib/analytics/cashflow";
 import { sumAmounts, type InsightPeriod } from "@/lib/analytics/cashflow-insights";
 import { formatAxisValue } from "@/lib/format";
@@ -98,9 +98,9 @@ export function HistoricalExpenses({
               <YAxis {...yAxisProps} tickFormatter={formatAxisValue} />
               <Tooltip content={<ChartTooltip currency={currency} />} cursor={lineCursor} />
               <Legend iconType="line" wrapperStyle={{ fontSize: 12 }} />
-              <Line type="monotone" dataKey="expenses" name={selection} stroke="#b91c1c" strokeWidth={2} dot={false} isAnimationActive={false} />
+              <Line type="monotone" dataKey="expenses" name={selection} stroke={expenseColor} strokeWidth={2} dot={false} isAnimationActive={false} />
               {showSalary && (
-                <Line type="monotone" dataKey="salary" name="Salary" stroke="#15803d" strokeWidth={2} dot={false} isAnimationActive={false} />
+                <Line type="monotone" dataKey="salary" name="Salary" stroke={incomeColor} strokeWidth={2} dot={false} isAnimationActive={false} />
               )}
             </LineChart>
           </ResponsiveContainer>

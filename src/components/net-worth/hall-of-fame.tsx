@@ -63,10 +63,10 @@ function RankingTable({ metrics }: { metrics: HallOfFameMetric[] }) {
                 const isCurrent = entry?.month === month;
                 return (
                   <Fragment key={metric.id}>
-                    <td className={`whitespace-nowrap border border-zinc-300 px-2 py-1 ${isCurrent ? "bg-yellow-100" : ""}`}>
+                    <td className={`whitespace-nowrap border border-zinc-300 px-2 py-1 ${isCurrent ? "bg-sunflower/30" : ""}`}>
                       {entry?.month ?? "—"}
                     </td>
-                    <td className={`whitespace-nowrap border border-zinc-300 px-2 py-1 text-right tabular-nums ${isCurrent ? "bg-yellow-100" : ""}`}>
+                    <td className={`whitespace-nowrap border border-zinc-300 px-2 py-1 text-right tabular-nums ${isCurrent ? "bg-sunflower/30" : ""}`}>
                       {entry ? formatValue(metric, entry.value) : "—"}
                     </td>
                   </Fragment>
@@ -80,10 +80,10 @@ function RankingTable({ metrics }: { metrics: HallOfFameMetric[] }) {
               const isVisible = !metric.currentIsRanked;
               return (
                 <Fragment key={metric.id}>
-                  <td className={`whitespace-nowrap border border-zinc-300 px-2 py-1 font-medium ${isVisible ? "bg-yellow-100" : ""}`}>
+                  <td className={`whitespace-nowrap border border-zinc-300 px-2 py-1 font-medium ${isVisible ? "bg-sunflower/30" : ""}`}>
                     {isVisible ? month : ""}
                   </td>
-                  <td className={`whitespace-nowrap border border-zinc-300 px-2 py-1 text-right font-medium tabular-nums ${isVisible ? "bg-yellow-100" : ""}`}>
+                  <td className={`whitespace-nowrap border border-zinc-300 px-2 py-1 text-right font-medium tabular-nums ${isVisible ? "bg-sunflower/30" : ""}`}>
                     {isVisible ? formatValue(metric, metric.currentValue) : ""}
                   </td>
                 </Fragment>

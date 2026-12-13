@@ -1,7 +1,7 @@
 "use client";
 
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { chartMargin, gridProps, lineCursor, xAxisProps, yAxisProps } from "@/components/charts/chart-style";
+import { chartMargin, expenseColor, gridProps, incomeColor, lineCursor, xAxisProps, yAxisProps } from "@/components/charts/chart-style";
 import { buildCumulative, type InsightPeriod } from "@/lib/analytics/cashflow-insights";
 import { formatAxisValue } from "@/lib/format";
 import { ChartTooltip } from "./chart-tooltip";
@@ -27,8 +27,8 @@ export function CumulativeCashflowChart({ periods, currency }: { periods: Array<
               type="monotone"
               dataKey="cumulativeSalary"
               name="Salary"
-              stroke="#15803d"
-              fill="#15803d"
+              stroke={incomeColor}
+              fill={incomeColor}
               fillOpacity={0.35}
               isAnimationActive={false}
             />
@@ -36,8 +36,8 @@ export function CumulativeCashflowChart({ periods, currency }: { periods: Array<
               type="monotone"
               dataKey="cumulativeExpenses"
               name="Expenses"
-              stroke="#b91c1c"
-              fill="#b91c1c"
+              stroke={expenseColor}
+              fill={expenseColor}
               fillOpacity={0.35}
               isAnimationActive={false}
             />

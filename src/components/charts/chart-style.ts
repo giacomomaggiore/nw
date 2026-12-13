@@ -2,6 +2,9 @@
 
 export const chartMargin = { top: 12, right: 18, bottom: 4, left: 0 };
 
+export const incomeColor = "#15803d";
+export const expenseColor = "#b91c1c";
+
 export const gridProps = { stroke: "#d4d4d4", vertical: false } as const;
 
 export const xAxisProps = {

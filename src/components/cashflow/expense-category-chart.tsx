@@ -85,6 +85,7 @@ export function ExpenseCategoryChart({
             <Legend
               iconType="square"
               itemSorter={null}
+              formatter={(value) => <span className="text-zinc-700">{value}</span>}
               wrapperStyle={{ fontSize: 12, cursor: "pointer" }}
               onClick={(entry) => setHidden((names) => toggleInSet(names, String(entry.value)))}
             />

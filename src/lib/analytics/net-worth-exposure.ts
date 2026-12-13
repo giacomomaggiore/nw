@@ -5,12 +5,24 @@ export type ExposurePoint = {
   positive: Record<AssetClass, number>;
   negative: Record<AssetClass, number>;
   netWorth: number | null;
+  shares: { positive: Record<AssetClass, number>; negative: Record<AssetClass, number> } | null;
   grossExposure: number | null;
   leverage: number | null;
 };
 
 function emptyClasses(): Record<AssetClass, number> {
   return { equities: 0, bonds: 0, cash: 0, commodities: 0, alternatives: 0, unclassified: 0 };
+}
+
+function sharesOfNetWorth(values: Record<AssetClass, number>, netWorth: number): Record<AssetClass, number> {
+  return {
+    equities: values.equities / netWorth,
+    bonds: values.bonds / netWorth,
+    cash: values.cash / netWorth,
+    commodities: values.commodities / netWorth,
+    alternatives: values.alternatives / netWorth,
+    unclassified: values.unclassified / netWorth,
+  };
 }
 
 /** Signed exposures are kept separate before aggregation so financing never cancels positive cash. */
@@ -44,6 +56,10 @@ export function buildNetWorthExposures({ currencies, periods, assets }: ValuedNe
       positive,
       negative,
       netWorth: hasValue ? netWorth : null,
+      shares: hasValue && netWorth !== 0 ? {
+        positive: sharesOfNetWorth(positive, netWorth),
+        negative: sharesOfNetWorth(negative, netWorth),
+      } : null,
       grossExposure: hasValue ? grossExposure : null,
       leverage: hasValue && netWorth > 0 ? grossExposure / netWorth : null,
     };

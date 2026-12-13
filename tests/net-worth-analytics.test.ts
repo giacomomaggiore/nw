@@ -52,9 +52,14 @@ describe("buildNetWorthReport", () => {
       assert.equal(eur.netWorth, 200);
       assert.equal(eur.grossExposure, 270);
       assert.equal(eur.leverage, 1.35);
+      assert.equal(eur.shares?.positive.equities, 0.45);
+      assert.equal(eur.shares?.positive.cash, 0.25);
+      assert.equal(eur.shares?.negative.cash, -0.35);
       assert.equal(result[1][0].netWorth, 160);
+      assert.equal(result[1][0].shares?.positive.equities, 0.45);
       assert.equal(result[1][0].leverage, 1.35);
       assert.equal(empty.netWorth, null);
+      assert.equal(empty.shares, null);
       assert.equal(empty.leverage, null);
     });
 
@@ -65,6 +70,13 @@ describe("buildNetWorthReport", () => {
       assert.equal(positive.grossExposure, 300);
       assert.equal(positive.leverage, 3);
       assert.equal(zero.leverage, null);
+      assert.equal(zero.shares, null);
+    });
+
+    it("uses signed net worth as the denominator when it is negative", () => {
+      const debt = asset({ asset: "Debt", datatype: "cash", convertedValues: [[-100]] });
+      const [point] = buildNetWorthExposures({ currencies: ["EUR"], periods: ["a"], assets: [debt], warnings: [] })[0];
+      assert.equal(point.shares?.negative.cash, 1);
     });
   });
 

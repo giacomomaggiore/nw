@@ -3,11 +3,21 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --palette-brick: #bc2c1a;
+  --palette-celadon: #bbd8b3;
+  --palette-sunflower: #f3b61f;
+  --palette-old-gold: #a29f15;
+  --palette-watermelon: #ef2d56;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brick: var(--palette-brick);
+  --color-celadon: var(--palette-celadon);
+  --color-sunflower: var(--palette-sunflower);
+  --color-old-gold: var(--palette-old-gold);
+  --color-watermelon: var(--palette-watermelon);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

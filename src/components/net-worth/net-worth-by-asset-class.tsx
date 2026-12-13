@@ -4,16 +4,16 @@ import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveCont
 import { chartMargin, gridProps, lineCursor, xAxisProps, yAxisProps } from "@/components/charts/chart-style";
 import type { ExposurePoint } from "@/lib/analytics/net-worth-exposure";
 import type { NetWorthReport } from "@/lib/analytics/net-worth";
-import { formatAxisValue, formatInteger, formatMonthYear } from "@/lib/format";
+import { formatAxisValue, formatInteger, formatMonthYear, formatPercent } from "@/lib/format";
 import type { AssetClass } from "@/types/workbook";
 
 const CLASSES: Array<{ key: AssetClass; name: string; color: string }> = [
-  { key: "equities", name: "Equities", color: "#2563eb" },
-  { key: "bonds", name: "Bonds", color: "#0891b2" },
-  { key: "cash", name: "Cash", color: "#16a34a" },
-  { key: "commodities", name: "Commodities", color: "#d97706" },
-  { key: "alternatives", name: "Alternatives", color: "#7c3aed" },
-  { key: "unclassified", name: "Unclassified", color: "#71717a" },
+  { key: "equities", name: "Equities", color: "var(--palette-watermelon)" },
+  { key: "bonds", name: "Bonds", color: "var(--palette-sunflower)" },
+  { key: "cash", name: "Cash", color: "var(--palette-celadon)" },
+  { key: "commodities", name: "Commodities", color: "var(--palette-old-gold)" },
+  { key: "alternatives", name: "Alternatives", color: "var(--palette-brick)" },
+  { key: "unclassified", name: "Unclassified", color: "color-mix(in srgb, var(--palette-celadon) 70%, black)" },
 ];
 
 type ChartPoint = ExposurePoint & { label: string; period: string };
@@ -25,15 +25,15 @@ function areaBounds(point: ChartPoint, key: AssetClass, sign: "positive" | "nega
   return [base, base + point[sign][key]];
 }
 
-function ExposureTooltip({ active, payload, currency }: { active?: boolean; payload?: Array<{ payload?: ChartPoint }>; currency: string }) {
+export function ExposureTooltip({ active, payload, currency }: { active?: boolean; payload?: Array<{ payload?: ChartPoint }>; currency: string }) {
   const point = payload?.[0]?.payload;
   if (!active || !point || point.netWorth === null) return null;
   return (
     <div className="border border-zinc-900 bg-white px-3 py-2 text-xs">
       <p className="mb-1 font-medium text-zinc-900">{point.label}</p>
       {CLASSES.flatMap(({ key, name }) => [
-        point.positive[key] !== 0 && <p key={`${key}-positive`}>{name}: {formatInteger(point.positive[key])} {currency}</p>,
-        point.negative[key] !== 0 && <p key={`${key}-negative`}>{name} (negative): {formatInteger(point.negative[key])} {currency}</p>,
+        point.positive[key] !== 0 && <p key={`${key}-positive`}>{name}: {formatInteger(point.positive[key])} {currency} ({formatPercent(point.shares?.positive[key] ?? null, { digits: 1 })} of net worth)</p>,
+        point.negative[key] !== 0 && <p key={`${key}-negative`}>{name} (negative): {formatInteger(point.negative[key])} {currency} ({formatPercent(point.shares?.negative[key] ?? null, { digits: 1 })} of net worth)</p>,
       ])}
       <p>Net worth: {formatInteger(point.netWorth)} {currency}</p>
       <p>Gross exposure: {formatInteger(point.grossExposure ?? 0)} {currency}</p>

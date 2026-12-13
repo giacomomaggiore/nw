@@ -12,7 +12,7 @@ import {
 import type { NetWorthReport } from "@/lib/analytics/net-worth";
 import { formatAxisValue, formatInteger, formatMonthYear } from "@/lib/format";
 
-const COLORS = ["#171717", "#1d4ed8", "#d97706"];
+const COLORS = ["var(--palette-old-gold)", "var(--palette-watermelon)", "var(--palette-brick)"];
 
 // Absolute net worth in every report currency on one shared axis, limited to the selected date range.
 export function NetWorthByCurrency({ report, startDate, endDate }: { report: NetWorthReport; startDate: string; endDate: string }) {
@@ -40,7 +40,7 @@ export function NetWorthByCurrency({ report, startDate, endDate }: { report: Net
                 contentStyle={boxedTooltipStyle}
                 formatter={(value, name) => [formatInteger(Number(value)), name]}
               />
-              <Legend />
+              <Legend formatter={(value) => <span className="text-zinc-700">{value}</span>} />
               {report.currencies.map((currency, index) => (
                 <Line key={currency} type="monotone" dataKey={currency} name={currency} stroke={COLORS[index % COLORS.length]} strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
               ))}

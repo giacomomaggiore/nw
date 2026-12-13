@@ -54,8 +54,8 @@ export function NetWorthGrowth({
       </div>
 
       <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-700" aria-label="Chart legend">
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-blue-700" />Increase from financial assets</span>
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-600" />Salary income</span>
+        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-watermelon" />Increase from financial assets</span>
+        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-sunflower" />Salary income</span>
       </div>
 
       {points === null ? (
@@ -76,8 +76,8 @@ export function NetWorthGrowth({
                   name === "financialIncrease" ? "Increase from financial assets" : "Salary income",
                 ]}
               />
-              <Line type="monotone" dataKey="financialIncrease" name="financialIncrease" stroke="#1d4ed8" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
-              <Line type="monotone" dataKey="salary" name="salary" stroke="#d97706" strokeWidth={2} strokeDasharray="6 3" dot={{ r: 3 }} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
+              <Line type="monotone" dataKey="financialIncrease" name="financialIncrease" stroke="var(--palette-watermelon)" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
+              <Line type="monotone" dataKey="salary" name="salary" stroke="var(--palette-sunflower)" strokeWidth={2} strokeDasharray="6 3" dot={{ r: 3 }} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

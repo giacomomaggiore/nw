@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NetWorthPortfolio } from "@/components/net-worth/net-worth-portfolio";
 import { LeverageChart } from "@/components/net-worth/leverage-chart";
+import { ExposureTooltip } from "@/components/net-worth/net-worth-by-asset-class";
 import { buildHallOfFame } from "@/lib/analytics/hall-of-fame";
 import { netWorthFixture } from "./support/net-worth-fixture";
 
@@ -60,7 +61,7 @@ describe("NetWorthPortfolio", () => {
   });
 
   it("colours year-to-date performance by sign", () => {
-    assert.match(html, /text-emerald-700">8\.4%</);
+    assert.match(html, /bg-celadon text-black">8\.4%</);
     assert.match(html, /text-black">0\.0%</);
     assert.match(html, /text-black">—</);
   });
@@ -78,6 +79,28 @@ describe("NetWorthPortfolio", () => {
     assert.doesNotMatch(exposureSection, /Leverage|1\.00×/);
     assert.doesNotMatch(exposureSection, /Estimated exposure in/);
     assert.match(html, />1\.00×</);
+  });
+
+  describe("ExposureTooltip", () => {
+    it("shows positive and negative shares of net worth alongside amounts", () => {
+      const base = report.exposures[0][0];
+      const point = {
+        ...base, label: "Current", period: "2026-01-01", netWorth: 100, grossExposure: 150,
+        positive: { ...base.positive, equities: 150 },
+        negative: { ...base.negative, cash: -50 },
+        shares: { positive: { ...base.positive, equities: 1.5 }, negative: { ...base.negative, cash: -0.5 } },
+      };
+      const html = renderToStaticMarkup(<ExposureTooltip active payload={[{ payload: point }]} currency="EUR" />).replaceAll("<!-- -->", "");
+      assert.match(html, /Equities: 150 EUR \(150% of net worth\)/);
+      assert.match(html, /Cash \(negative\): -50 EUR \(-50% of net worth\)/);
+    });
+
+    it("shows unavailable percentages when net worth is zero", () => {
+      const point = { ...report.exposures[0][0], label: "Current", period: "2026-01-01", netWorth: 0, shares: null };
+      const html = renderToStaticMarkup(<ExposureTooltip active payload={[{ payload: point }]} currency="CHF" />).replaceAll("<!-- -->", "");
+      assert.match(html, /— of net worth/);
+      assert.doesNotMatch(html, /NaN|Infinity/);
+    });
   });
 
   describe("LeverageChart", () => {

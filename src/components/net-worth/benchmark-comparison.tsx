@@ -86,8 +86,8 @@ export function BenchmarkComparison({
 
       <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-700" aria-label="Chart legend">
         <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-black" />Portfolio</span>
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-blue-700" />{benchmarkNames.balanced}</span>
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-600" />{benchmarkNames.stocks}</span>
+        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-watermelon" />{benchmarkNames.balanced}</span>
+        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-sunflower" />{benchmarkNames.stocks}</span>
       </div>
 
       {hasData ? (
@@ -116,8 +116,8 @@ export function BenchmarkComparison({
                 />
               ))}
               <Line type="monotone" dataKey="portfolio" name="portfolio" stroke="#171717" strokeWidth={3} dot={false} isAnimationActive={false} />
-              <Line type="monotone" dataKey="balanced" name="balanced" stroke="#1d4ed8" strokeWidth={3} strokeDasharray="6 3" dot={false} isAnimationActive={false} />
-              <Line type="monotone" dataKey="stocks" name="stocks" stroke="#d97706" strokeWidth={3} strokeDasharray="2 3" dot={false} isAnimationActive={false} />
+              <Line type="monotone" dataKey="balanced" name="balanced" stroke="var(--palette-watermelon)" strokeWidth={3} strokeDasharray="6 3" dot={false} isAnimationActive={false} />
+              <Line type="monotone" dataKey="stocks" name="stocks" stroke="var(--palette-sunflower)" strokeWidth={3} strokeDasharray="2 3" dot={false} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

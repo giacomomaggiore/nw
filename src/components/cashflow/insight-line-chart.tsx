@@ -42,7 +42,7 @@ export function InsightLineChart({
               }}
               cursor={lineCursor}
             />
-            {lines.length > 1 && <Legend iconType="line" wrapperStyle={{ fontSize: 12 }} />}
+            {lines.length > 1 && <Legend iconType="line" formatter={(value) => <span className="text-zinc-700">{value}</span>} wrapperStyle={{ fontSize: 12 }} />}
             {lines.map((line) => (
               <Line
                 key={line.key}
