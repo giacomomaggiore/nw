@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { tableCell, tableHead } from "@/components/ui/table-styles";
-import { netWorthYearColumns, type NetWorthColumn, type NetWorthReport, type NetWorthRow } from "@/lib/analytics/net-worth";
+import { netWorthChanges, netWorthYearColumns, type NetWorthColumn, type NetWorthReport, type NetWorthRow } from "@/lib/analytics/net-worth";
 import { formatMoney, formatMonthDash, formatPercentPoints } from "@/lib/format";
 
 // Fixed label columns (w-56 + w-20 + w-16 + w-16 = 432px) plus a minimum width per period: narrow screens scroll the table.
@@ -106,6 +106,9 @@ export function NetWorthTable({ report, currencyIndex }: { report: NetWorthRepor
   const [selectedYear, setSelectedYear] = useState(years.at(-1) ?? "");
   const columns = netWorthYearColumns(report, selectedYear);
   const selectedCurrency = report.currencies[currencyIndex] ?? report.currencies[0];
+  const { absoluteChanges, percentageChanges } = currencyIndex === 0
+    ? report
+    : netWorthChanges(report.totals[currencyIndex] ?? []);
 
   return (
     <section>
@@ -153,8 +156,8 @@ export function NetWorthTable({ report, currencyIndex }: { report: NetWorthRepor
           {report.totals.map((total, index) => (
             <TotalRow key={report.currencies[index]} label="Total" currency={report.currencies[index]} values={total} columns={columns} />
           ))}
-          <TotalRow label="Abs. change" currency={report.currencies[0]} values={report.absoluteChanges} columns={columns} />
-          <TotalRow label="% change" currency={report.currencies[0]} values={report.percentageChanges} columns={columns} percentage />
+          <TotalRow label="Abs. change" currency={selectedCurrency} values={absoluteChanges} columns={columns} />
+          <TotalRow label="% change" currency={selectedCurrency} values={percentageChanges} columns={columns} percentage />
         </tbody>
       </table>
       </div>
